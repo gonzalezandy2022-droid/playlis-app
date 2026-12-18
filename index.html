@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MP3/MP4 → YouTube Playlist</title>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;margin:0;padding:20px;background:#f5f5f5;color:#222}
+  .container{max-width:900px;margin:0 auto;background:#fff;border-radius:12px;padding:24px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+  h1{margin-top:0;font-size:1.5rem}
+  h2{margin-top:30px;font-size:1.15rem}
+  .drop-zone{border:2px dashed #ccc;border-radius:10px;padding:40px 20px;text-align:center;cursor:pointer;transition:.2s;margin:20px 0;background:#fafafa}
+  .drop-zone:hover,.drop-zone.dragover{border-color:#f00;background:#fff5f5}
+  .drop-zone p{margin:8px 0}
+  .small{font-size:.85rem;color:#666}
+  button{padding:10px 18px;border-radius:8px;border:none;font-size:.95rem;cursor:pointer;font-weight:500;transition:.2s}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .btn-primary{background:#f00;color:#fff}
+  .btn-primary:hover:not(:disabled){background:#c00}
+  .btn-secondary{background:#4285f4;color:#fff}
+  .btn-secondary:hover:not(:disabled){background:#3367d6}
+  .btn-outline{background:#fff;color:#333;border:1px solid #ccc}
+  .btn-outline:hover:not(:disabled){background:#f5f5f5}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+  .list{max-height:400px;overflow-y:auto;border:1px solid #eee;border-radius:8px;padding:10px}
+  .list-item{display:flex;align-items:center;gap:10px;padding:8px;border-bottom:1px solid #f0f0f0;font-size:.9rem}
+  .list-item:last-child{border-bottom:none}
+  .list-item input[type=checkbox]{width:18px;height:18px;cursor:pointer}
+  .list-item .artist{color:#666}
+  .progress{margin:20px 0;padding:15px;background:#f9f9f9;border-radius:8px;display:none}
+  .progress.show{display:block}
+  .progress-bar{height:8px;background:#e0e0e0;border-radius:4px;overflow:hidden;margin:10px 0}
+  .progress-bar-fill{height:100%;background:#f00;width:0;transition:width .3s}
+  .status{font-size:.85rem;color:#555;margin:4px 0}
+  .warning{background:#fff8e1;border:1px solid #ffd54f;padding:12px;border-radius:8px;margin:15px 0;font-size:.88rem;line-height:1.5}
+  .error{background:#ffebee;border:1px solid #ef5350;padding:12px;border-radius:8px;margin:15px 0;font-size:.88rem}
+  .success{background:#e8f5e9;border:1px solid #66bb6a;padding:12px;border-radius:8px;margin:15px 0;font-size:.88rem}
+  .hidden{display:none}
+  input[type=text],input[type=number]{padding:8px 12px;border:1px solid #ccc;border-radius:8px;font-size:.95rem;width:100%;margin:5px 0}
+  .form-group{margin:10px 0}
+  .form-group label{font-size:.88rem;color:#555;display:block;margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🎵 Conversor MP3/MP4 → YouTube Playlist</h1>
+  <p class="small">Sube hasta 1000 archivos. Formato recomendado: <strong>"Artista - Canción.mp3"</strong></p>
+
+  <div class="drop-zone" id="dropZone">
+    <p>📁 Arrastra archivos aquí o haz clic para seleccionar</p>
+    <p class="small">Solo .mp3 y .mp4 (máx 1000)</p>
+    <input type="file" id="fileInput" accept=".mp3,.mp4,audio/mpeg,video/mp4" multiple hidden>
+  </div>
+
+  <div id="count" class="small" style="text-align:center;margin:10px 0"></div>
+
+  <div id="listSection" class="hidden">
+    <div class="actions">
+      <button class="btn-outline" id="selectAllBtn">☑️ Todo</button>
+      <button class="btn-outline" id="selectNoneBtn">⬜ Nada</button>
+      <button class="btn-outline" id="swapAllBtn">🔄 Intercambiar artista/canción</button>
+      <button class="btn-primary" id="downloadTxtBtn">⬇️ Descargar TXT</button>
+    </div>
+    <div class="list" id="list"></div>
+  </div>
+
+  <div id="youtubeSection" class="hidden">
+    <h2>🎬 YouTube</h2>
+    <div class="warning">
+      <strong>⚠️ Cuota de YouTube:</strong> 10.000 unidades/día ≈ 66 canciones.
+      Cada sesión procesa un lote. Si necesitas más, vuelve mañana usando la <em>misma playlist</em>.
+    </div>
+
+    <div id="authSection">
+      <button class="btn-secondary" id="loginBtn">🔐 Iniciar sesión con Google</button>
+    </div>
+
+    <div id="youtubeForm" class="hidden">
+      <div class="form-group">
+        <label>Nombre de la nueva playlist</label>
+        <input type="text" id="playlistName" value="Mi Playlist">
+      </div>
+      <div class="form-group">
+        <label>ID de playlist existente (opcional — para continuar en la misma)</label>
+        <input type="text" id="existingPlaylistId" placeholder="PLxxxxxxxxxxxxxxxx">
+      </div>
+      <div class="form-group">
+        <label>Máximo de canciones en este lote</label>
+        <input type="number" id="batchLimit" value="50" min="1" max="1000">
+      </div>
+      <div class="actions">
+        <button class="btn-primary" id="startYoutubeBtn">🎬 Procesar lote</button>
+        <button class="btn-outline" id="logoutBtn">🚪 Cerrar sesión</button>
+      </div>
+    </div>
+
+    <div class="progress" id="progress">
+      <div class="status" id="status">Procesando...</div>
+      <div class="progress-bar"><div class="progress-bar-fill" id="progressFill"></div></div>
+      <div class="status" id="progressDetail"></div>
+    </div>
+
+    <div id="results"></div>
+  </div>
+</div>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+// ⬇️⬇️⬇️ REEMPLAZA ESTO CON TU CLIENT ID ⬇️⬇️⬇️
+const CLIENT_ID = 'PEGA_TU_CLIENT_ID_AQUI.apps.googleusercontent.com';
+
+const $ = id => document.getElementById(id);
+let files = [];
+let accessToken = null;
+let tokenExpiry = 0;
+let tokenClient = null;
+
+const dropZone = $('dropZone'), fileInput = $('fileInput');
+const countEl = $('count'), listSection = $('listSection'), listEl = $('list');
+const youtubeSection = $('youtubeSection'), authSection = $('authSection');
+const youtubeForm = $('youtubeForm'), loginBtn = $('loginBtn');
+const startBtn = $('startYoutubeBtn'), progressEl = $('progress');
+const progressFill = $('progressFill'), statusEl = $('status');
+const progressDetail = $('progressDetail'), resultsEl = $('results');
+
+const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function parseFilename(name) {
+  let base = name.replace(/\.[^/.]+$/, '');
+  base = base.replace(/^\d+[\s.\-–—]+/, '');
+  const m = base.match(/^(.+?)\s*[\-–—]\s*(.+)$/);
+  if (m) return { artist: m[1].trim(), song: m[2].trim() };
+  return { artist: '', song: base.trim() };
+}
+
+function addFiles(list) {
+  const arr = Array.from(list).filter(f => /\.(mp3|mp4)$/i.test(f.name));
+  if (!arr.length) return alert('No se encontraron .mp3 o .mp4');
+  const space = 1000 - files.length;
+  if (arr.length > space) { alert(`Límite 1000. Se añaden ${space}.`); arr.splice(space); }
+  arr.forEach(f => {
+    const p = parseFilename(f.name);
+    files.push({ ...p, filename: f.name, checked: true, videoId: null, error: null });
+  });
+  renderList();
+}
+
+function renderList() {
+  countEl.textContent = `${files.length} archivo(s) cargado(s)`;
+  const show = files.length > 0;
+  listSection.classList.toggle('hidden', !show);
+  youtubeSection.classList.toggle('hidden', !show);
+  if (!show) return;
+  listEl.innerHTML = files.map((f, i) => `
+    <div class="list-item">
+      <input type="checkbox" data-i="${i}" ${f.checked ? 'checked' : ''}>
+      <div style="flex:1">
+        ${f.artist ? `<span class="artist">${escapeHtml(f.artist)}</span> — ` : ''}
+        <strong>${escapeHtml(f.song)}</strong>
+        ${f.videoId ? ` <span style="color:#2e7d32">✓</span>` : ''}
+        ${f.error ? ` <span style="color:#c62828">✗ ${escapeHtml(f.error)}</span>` : ''}
+      </div>
+    </div>`).join('');
+  listEl.querySelectorAll('input[type=checkbox]').forEach(cb => {
+    cb.onchange = e => { files[+e.target.dataset.i].checked = e.target.checked; };
+  });
+}
+
+dropZone.onclick = () => fileInput.click();
+fileInput.onchange = e => addFiles(e.target.files);
+dropZone.ondragover = e => { e.preventDefault(); dropZone.classList.add('dragover'); };
+dropZone.ondragleave = () => dropZone.classList.remove('dragover');
+dropZone.ondrop = e => { e.preventDefault(); dropZone.classList.remove('dragover'); addFiles(e.dataTransfer.files); };
+
+$('selectAllBtn').onclick = () => { files.forEach(f => f.checked = true); renderList(); };
+$('selectNoneBtn').onclick = () => { files.forEach(f => f.checked = false); renderList(); };
+$('swapAllBtn').onclick = () => {
+  files.forEach(f => { [f.artist, f.song] = [f.song, f.artist]; });
+  renderList();
+};
+
+$('downloadTxtBtn').onclick = () => {
+  const lines = files.filter(f => f.checked)
+    .map(f => f.artist ? `${f.artist} - ${f.song}` : f.song);
+  const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'canciones.txt';
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+
+// ===== Google Identity =====
+function initAuth() {
+  if (typeof google === 'undefined' || !google.accounts?.oauth2) {
+    return setTimeout(initAuth, 300);
+  }
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: CLIENT_ID,
+    scope: 'https://www.googleapis.com/auth/youtube',
+    callback: resp => {
+      if (resp.error) { alert('Error: ' + resp.error); return; }
+      accessToken = resp.access_token;
+      tokenExpiry = Date.now() + (resp.expires_in || 3600) * 1000;
+      authSection.classList.add('hidden');
+      youtubeForm.classList.remove('hidden');
+    }
+  });
+
+  // Si ya hay token en sessionStorage (recarga de página), reutilizar
+  const saved = sessionStorage.getItem('yt_token');
+  const savedExp = sessionStorage.getItem('yt_expiry');
+  if (saved && savedExp && Date.now() < +savedExp - 60000) {
+    accessToken = saved;
+    tokenExpiry = +savedExp;
+    authSection.classList.add('hidden');
+    youtubeForm.classList.remove('hidden');
+  }
+}
+initAuth();
+
+loginBtn.onclick = () => tokenClient.requestAccessToken({ prompt: 'consent' });
+$('logoutBtn').onclick = () => {
+  accessToken = null;
+  sessionStorage.removeItem('yt_token');
+  sessionStorage.removeItem('yt_expiry');
+  authSection.classList.remove('hidden');
+  youtubeForm.classList.add('hidden');
+};
+
+// ===== YouTube helpers =====
+async function ytFetch(method, endpoint, query, bodyObj) {
+  if (accessToken) {
+    sessionStorage.setItem('yt_token', accessToken);
+    sessionStorage.setItem('yt_expiry', tokenExpiry);
+  }
+  const q = query ? '?' + new URLSearchParams(query).toString() : '';
+  const r = await fetch(`https://www.googleapis.com/youtube/v3/${endpoint}${q}`, {
+    method,
+    headers: {
+      'Authorization': `Bearer ${accessToken}`,
+      ...(bodyObj ? { 'Content-Type': 'application/json' } : {})
+    },
+    ...(bodyObj ? { body: JSON.stringify(bodyObj) } : {})
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error?.message || `HTTP ${r.status}`);
+  return d;
+}
+
+const searchVideo = async q => {
+  const d = await ytFetch('GET', 'search', { part: 'snippet', type: 'video', maxResults: 1, q });
+  return d.items?.[0]?.id?.videoId || null;
+};
+const createPlaylist = async title => {
+  const d = await ytFetch('POST', 'playlists', { part: 'snippet,status' }, {
+    snippet: { title }, status: { privacyStatus: 'private' }
+  });
+  return d.id;
+};
+const addToPlaylist = async (pid, vid) => {
+  await ytFetch('POST', 'playlistItems', { part: 'snippet' }, {
+    snippet: { playlistId: pid, resourceId: { kind: 'youtube#video', videoId: vid } }
+  });
+};
+
+// ===== Proceso =====
+startBtn.onclick = async () => {
+  if (!accessToken) return alert('Inicia sesión primero');
+  const name = $('playlistName').value.trim() || 'Mi Playlist';
+  const existing = $('existingPlaylistId').value.trim();
+  const limit = Math.max(1, parseInt($('batchLimit').value) || 50);
+  const selected = files.filter(f => f.checked && !f.videoId);
+  if (!selected.length) return alert('No hay canciones sin procesar');
+  const batch = selected.slice(0, limit);
+
+  startBtn.disabled = true;
+  progressEl.classList.add('show');
+  resultsEl.innerHTML = '';
+
+  try {
+    let pid = existing;
+    if (!pid) {
+      statusEl.textContent = 'Creando playlist...';
+      pid = await createPlaylist(name);
+      $('existingPlaylistId').value = pid;
+      localStorage.setItem('lastPlaylistId', pid);
+    }
+
+    let done = 0, errors = 0;
+    for (const f of batch) {
+      const q = f.artist ? `${f.artist} ${f.song}` : f.song;
+      statusEl.textContent = `🔍 (${done + 1}/${batch.length}) ${q}`;
+      try {
+        const vid = await searchVideo(q);
+        if (!vid) { f.error = 'No encontrado'; errors++; }
+        else { await addToPlaylist(pid, vid); f.videoId = vid; f.error = null; }
+      } catch (err) {
+        f.error = err.message; errors++;
+        if (/quota/i.test(err.message)) {
+          statusEl.textContent = '⛔ Cuota agotada. Deteniendo.';
+          renderList();
+          break;
+        }
+      }
+      done++;
+      progressFill.style.width = `${(done / batch.length) * 100}%`;
+      progressDetail.textContent = `Procesadas: ${done}/${batch.length} · Errores: ${errors}`;
+      renderList();
+    }
+
+    resultsEl.innerHTML = `
+      <div class="success">
+        ✅ Playlist: <a href="https://www.youtube.com/playlist?list=${pid}" target="_blank">Abrir en YouTube</a><br>
+        Procesadas: ${done}/${batch.length} · Errores: ${errors}<br>
+        <small>El ID quedó guardado arriba para continuar mañana en la misma playlist.</small>
+      </div>`;
+    statusEl.textContent = done >= batch.length ? '✅ Lote completado' : '⚠️ Detenido (cuota)';
+  } catch (err) {
+    statusEl.textContent = 'Error';
+    resultsEl.innerHTML = `<div class="error">${escapeHtml(err.message)}</div>`;
+  } finally {
+    startBtn.disabled = false;
+  }
+};
+
+// Autorrellenar última playlist usada
+const lastPid = localStorage.getItem('lastPlaylistId');
+if (lastPid) $('existingPlaylistId').value = lastPid;
+</script>
+</body>
+</html>
