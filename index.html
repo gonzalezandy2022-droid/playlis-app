@@ -21,8 +21,6 @@
   button:disabled{opacity:.5;cursor:not-allowed}
   .btn-primary{background:#f00;color:#fff}
   .btn-primary:hover:not(:disabled){background:#c00}
-  .btn-secondary{background:#4285f4;color:#fff}
-  .btn-secondary:hover:not(:disabled){background:#3367d6}
   .btn-outline{background:#232836;color:#e6e6e6;border:1px solid #384052}
   .btn-outline:hover:not(:disabled){background:#2d3344}
   .actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
@@ -33,7 +31,6 @@
   .list-item .artist{color:#9aa4b2}
   .box{background:#12151c;border:1px solid #2a3040;border-radius:10px;padding:14px;margin:12px 0}
   .warning{background:#2a2413;border:1px solid #ffd54f;color:#ffe082;padding:12px 14px;border-radius:10px;margin:14px 0;font-size:.9rem}
-  .danger{background:#2b1517;border:1px solid #ef5350;color:#ffcdd2;padding:12px 14px;border-radius:10px;margin:14px 0;font-size:.9rem}
   .success{background:#13261a;border:1px solid #66bb6a;color:#c8e6c9;padding:12px 14px;border-radius:10px;margin:14px 0;font-size:.9rem}
   .hidden{display:none!important}
   ol,ul{padding-left:22px;margin:8px 0}
@@ -41,10 +38,9 @@
   code{background:#0d1016;padding:2px 6px;border-radius:5px;font-size:.85rem;color:#ffb74d}
   .script-box{width:100%;height:240px;background:#0d1016;color:#c8e6c9;border:1px solid #2a3040;border-radius:10px;padding:12px;font-family:monospace;font-size:.78rem;resize:vertical;white-space:pre}
   .step-img{width:100%;border-radius:10px;border:1px solid #2a3040;margin:10px 0;display:block}
-  .img-fallback{background:#12151c;border:1px dashed #3a4254;border-radius:10px;padding:16px;text-align:center;color:#9aa4b2;font-size:.85rem;margin:10px 0}
+  .img-fallback{background:#12151c;border:1px dashed #3a4254;border-radius:10px;padding:12px;text-align:center;color:#9aa4b2;font-size:.85rem;margin:10px 0}
   .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   @media(max-width:700px){.grid-2{grid-template-columns:1fr}}
-  /* Loading overlay */
   #loadingOverlay{position:fixed;inset:0;background:rgba(8,10,14,.88);backdrop-filter:blur(4px);z-index:99999;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;text-align:center;padding:20px}
   #loadingOverlay.show{display:flex}
   .spinner{width:54px;height:54px;border:5px solid #2a3040;border-top-color:#f00;border-radius:50%;animation:spin 1s linear infinite}
@@ -57,7 +53,6 @@
 </head>
 <body>
 
-<!-- Pantalla de carga -->
 <div id="loadingOverlay">
   <div class="spinner"></div>
   <div id="loadingText">Procesando archivos...</div>
@@ -69,7 +64,6 @@
   <h1>🎵 Playlist App <span class="badge">MP3/MP4 → YouTube</span></h1>
   <p class="small">Convierte hasta 1000 archivos MP3/MP4 en una lista de canciones y descárgala en TXT o impórtala a una playlist de YouTube (solo PC).</p>
 
-  <!-- ================= CONVERSOR ================= -->
   <div class="drop-zone" id="dropZone">
     <p>📁 Arrastra archivos aquí o haz clic para seleccionar</p>
     <p class="small">Solo .mp3 y .mp4 · Máximo 1000 archivos</p>
@@ -88,38 +82,30 @@
     <div class="list" id="list"></div>
   </div>
 
-  <!-- ================= GUÍA ================= -->
   <h2>📖 Cómo usar este método gratis (Guía paso a paso)</h2>
 
   <div class="warning">
     <strong>⚠️ Importante antes de empezar:</strong>
     <ul>
-      <li>Este método funciona <strong>solo en PC</strong> (Brave, Chrome, Edge o Firefox). En móvil/tablet no funciona igual.</li>
-      <li><strong>YouTube no actualiza las playlists en tiempo real</strong>: mientras el script va buscando y añadiendo canciones, la página seguirá diciendo “Aún no hay videos”. Es normal. Al terminar puedes usar el botón <strong>🔄 Descargar nueva playlist</strong> del panel (o esperar a que recargue solo).</li>
-      <li><strong>El progreso se guarda automáticamente</strong>: si recargas o cierras sin terminar, al volver a abrir la misma playlist y pulsar “Iniciar importación” saltará las canciones que ya estaban añadidas y seguirá con las que faltan.</li>
-      <li>No cierres la pestaña mientras el script esté en <em>“⏳ Procesando...”</em>.</li>
+      <li>Este método funciona <strong>solo en PC</strong> (Brave, Chrome, Edge o Firefox).</li>
+      <li><strong>YouTube no actualiza las playlists en tiempo real</strong>: mientras el script busca y añade canciones, la página dirá “Aún no hay videos”. Es normal. Al terminar usa <strong>🔄 Descargar nueva playlist</strong> (o espera la recarga automática).</li>
+      <li><strong>El progreso se guarda automáticamente</strong>: si recargas a mitad, al volver a pulsar “Iniciar importación” saltará las ya añadidas.</li>
     </ul>
   </div>
 
   <h3>Paso 1 — Instalar la extensión Tampermonkey</h3>
-  <p>Instala <strong>Tampermonkey</strong> en tu navegador de PC (es gratis):</p>
-  <ul>
-    <li>Chrome / Brave / Edge: busca <strong>Tampermonkey</strong> en la Chrome Web Store y pulsa “Añadir”.</li>
-    <li>Firefox: busca Tampermonkey en addons.mozilla.org.</li>
-  </ul>
-  <div class="img-fallback">
-    Captura de ejemplo: sube tu imagen como <code>img/1-extension.jpg</code> en tu repositorio.
-    <img class="step-img" src="img/1-extension.jpg" alt="Instalar Tampermonkey" onerror="this.style.display='none'">
+  <p>Instala <strong>Tampermonkey</strong> en tu navegador de PC (es gratis): en Chrome/Brave/Edge desde la tienda de extensiones; en Firefox desde addons.mozilla.org.</p>
+  <div class="img-fallback auto-img-box" data-slot="0">
+    <span>Cargando captura...</span>
+    <img class="step-img auto-img" alt="Instalar Tampermonkey">
   </div>
 
   <h3>Paso 2 — Copiar el script y pegarlo en Tampermonkey</h3>
   <ol>
-    <li>Haz clic en el icono de <strong>Tampermonkey</strong> arriba a la derecha del navegador.</li>
-    <li>Elige <strong>“Crear un nuevo script...”</strong>.</li>
-    <li>Se abrirá un editor. <strong>Borra todo lo que haya dentro</strong> (Ctrl + A y Supr).</li>
-    <li>Pulsa el botón de abajo <strong>📋 Copiar script</strong> y pégalo en el editor.</li>
-    <li>Guarda con <strong>Ctrl + S</strong> (o menú Archivo → Guardar).</li>
-    <li>Cierra la pestaña del editor. Asegúrate de que el script quede activado en verde.</li>
+    <li>Clic en el icono de <strong>Tampermonkey</strong> → <strong>“Crear un nuevo script...”</strong>.</li>
+    <li><strong>Borra todo</strong> el contenido del editor (Ctrl + A y Supr).</li>
+    <li>Pulsa <strong>📋 Copiar script (v3.2)</strong> abajo y pégalo.</li>
+    <li>Guarda con <strong>Ctrl + S</strong> y cierra el editor.</li>
   </ol>
 
   <div class="box">
@@ -130,83 +116,67 @@
     <textarea class="script-box" id="scriptCode" readonly spellcheck="false"></textarea>
   </div>
 
-  <div class="img-fallback">
-    Capturas de ejemplo: guarda tus imágenes como <code>img/2-crear-script.jpg</code> y <code>img/3-editor.jpg</code>.
-    <div class="grid-2">
-      <img class="step-img" src="img/2-crear-script.jpg" alt="Crear script" onerror="this.style.display='none'">
-      <img class="step-img" src="img/3-editor.jpg" alt="Pegar script" onerror="this.style.display='none'">
+  <div class="grid-2">
+    <div class="img-fallback auto-img-box" data-slot="1">
+      <span>Captura: menú Crear script</span>
+      <img class="step-img auto-img" alt="Crear script">
+    </div>
+    <div class="img-fallback auto-img-box" data-slot="2">
+      <span>Captura: editor de Tampermonkey</span>
+      <img class="step-img auto-img" alt="Editor">
     </div>
   </div>
 
   <h3>Paso 3 — Crear una playlist vacía en YouTube (truco en PC)</h3>
-  <p>En PC, YouTube suele guardar un video al crear una playlist. Para dejarla <strong>vacía</strong>:</p>
   <ol>
-    <li>Abre cualquier video aleatorio en YouTube.</li>
-    <li>Pulsa <strong>Guardar</strong> → crea una <strong>playlist nueva</strong> con el nombre que quieras (ej. <em>mi musica</em>) y guárdala.</li>
-    <li>Ve al menú izquierdo <strong>Tú → Playlists</strong> (o entra a tu canal → Playlists).</li>
-    <li>Abre tu playlist y pulsa <strong>“Ver playlist completa”</strong> para entrar en la página de la playlist.</li>
-    <li>Elimina el video aleatorio que añadiste (menú ⋮ del video → <strong>Eliminar</strong>).</li>
-    <li>Ya tienes la playlist vacía. Fíjate que la URL sea del tipo:<br><code>https://www.youtube.com/playlist?list=PL...</code> (y no <code>studio.youtube.com</code>).</li>
+    <li>Abre un video aleatorio → <strong>Guardar</strong> → crea una <strong>playlist nueva</strong>.</li>
+    <li>Ve a <strong>Tú → Playlists</strong> → abre tu playlist → <strong>Ver playlist completa</strong>.</li>
+    <li>Elimina el video aleatorio (menú ⋮ → <strong>Eliminar</strong>).</li>
+    <li>Verifica que la URL sea <code>https://www.youtube.com/playlist?list=PL...</code>.</li>
   </ol>
-
-  <div class="img-fallback">
-    Captura de ejemplo: guarda tu imagen como <code>img/4-playlist-vacia.jpg</code>.
-    <img class="step-img" src="img/4-playlist-vacia.jpg" alt="Playlist vacía" onerror="this.style.display='none'">
-  </div>
 
   <h3>Paso 4 — Subir tus MP3/MP4 aquí y descargar el TXT</h3>
   <ol>
-    <li>Arrastra tus archivos MP3/MP4 al recuadro de arriba (máx. 1000).</li>
-    <li>Espera a que termine la pantalla de carga (se procesan los nombres en lotes).</li>
-    <li>Revisa la lista: puedes marcar/desmarcar canciones, usar <strong>“🔄 Intercambiar artista/canción”</strong> si tus archivos están como “Canción - Artista”, y pulsar <strong>“⬇️ Descargar TXT”</strong>.</li>
-    <li>Se descargará <code>canciones.txt</code>.</li>
+    <li>Arrastra tus archivos al recuadro de arriba (máx. 1000) y espera la pantalla de carga.</li>
+    <li>Revisa la lista, usa <strong>🔄 Intercambiar artista/canción</strong> si hace falta.</li>
+    <li>Pulsa <strong>⬇️ Descargar TXT</strong> y guarda <code>canciones.txt</code>.</li>
   </ol>
 
-  <div class="img-fallback">
-    Captura de ejemplo: guarda tu imagen como <code>img/5-conversor.jpg</code>.
-    <img class="step-img" src="img/5-conversor.jpg" alt="Conversor" onerror="this.style.display='none'">
+  <div class="img-fallback auto-img-box" data-slot="3">
+    <span>Captura: conversor con archivos cargados</span>
+    <img class="step-img auto-img" alt="Conversor">
   </div>
 
-  <h3>Paso 5 — Importar las canciones a la playlist con Tampermonkey</h3>
+  <h3>Paso 5 — Importar a la playlist con Tampermonkey</h3>
   <ol>
-    <li>Abre en YouTube la <strong>playlist vacía</strong> que creaste (URL con <code>?list=...</code>).</li>
-    <li>Comprueba que el icono de Tampermonkey muestre un <strong>1</strong> rojo (script activo en esa pestaña).</li>
-    <li>Espera 1–2 segundos: aparecerá abajo a la derecha el panel <strong>“🎵 Importar canciones a esta playlist”</strong>.</li>
-    <li>Sube el archivo <code>canciones.txt</code> o pega la lista en el cuadro de texto.</li>
-    <li>Pulsa <strong>▶️ Iniciar importación</strong>.</li>
-    <li>Verás <code>🔍 (1/1000)...</code> y la barra avanzando. <strong>Espera a que termine todo</strong> (para 1000 canciones puede tardar ~30–45 min). YouTube no muestra los videos en vivo: es normal que siga diciendo “Aún no hay videos”.</li>
-    <li>Si quieres ver cómo va sin esperar al final, pulsa <strong>🔄 Descargar nueva playlist</strong> (recarga la página y conserva tu progreso).</li>
-    <li>Al terminar, el script te muestra cuántas se importaron, cuáles fallaron y el motivo, y puedes copiar las fallidas para reintentarlas.</li>
+    <li>Abre tu playlist vacía en YouTube (URL con <code>?list=...</code>).</li>
+    <li>Verifica que el icono de Tampermonkey muestre un <strong>1</strong> rojo.</li>
+    <li>Abajo a la derecha saldrá el panel <strong>🎵 Importar canciones a esta playlist</strong>.</li>
+    <li>Sube <code>canciones.txt</code> o pega la lista → <strong>▶️ Iniciar importación</strong>.</li>
+    <li>Espera a que termine (YouTube no muestra los videos en vivo). Puedes usar <strong>🔄 Descargar nueva playlist</strong> para refrescar sin perder progreso.</li>
   </ol>
 
-  <div class="img-fallback">
-    Capturas de ejemplo: guarda tus imágenes como <code>img/6-url-playlist.jpg</code>, <code>img/7-panel-importar.jpg</code> y <code>img/8-procesando.jpg</code>.
-    <div class="grid-2">
-      <img class="step-img" src="img/6-url-playlist.jpg" alt="URL playlist" onerror="this.style.display='none'">
-      <img class="step-img" src="img/7-panel-importar.jpg" alt="Panel importar" onerror="this.style.display='none'">
+  <div class="grid-2">
+    <div class="img-fallback auto-img-box" data-slot="4">
+      <span>Captura: URL de la playlist y el 1 rojo</span>
+      <img class="step-img auto-img" alt="URL playlist">
     </div>
-    <img class="step-img" src="img/8-procesando.jpg" alt="Procesando" onerror="this.style.display='none'">
+    <div class="img-fallback auto-img-box" data-slot="5">
+      <span>Captura: panel Importar canciones</span>
+      <img class="step-img auto-img" alt="Panel importar">
+    </div>
   </div>
 
-  <h2>🧩 Funciones de la página y del script</h2>
+  <h2>🧩 Funciones</h2>
   <ul>
-    <li><strong>Subir hasta 1000 archivos</strong> MP3/MP4 arrastrándolos o seleccionándolos.</li>
-    <li><strong>Lectura automática de nombres</strong>: detecta “Artista - Canción” (también con guiones – o —) y quita números iniciales tipo <code>01 - </code>.</li>
-    <li><strong>Seleccionar Todo / Nada</strong>: para elegir qué canciones entran en el TXT.</li>
-    <li><strong>Intercambiar artista/canción</strong>: por si tus archivos están nombrados al revés.</li>
-    <li><strong>Descargar TXT</strong>: genera <code>canciones.txt</code> con una canción por línea, con pantalla de carga para no congelar el navegador.</li>
-    <li><strong>Pantalla de carga</strong>: evita que la página parezca trabada con 1000 archivos.</li>
-    <li><strong>Importación con Tampermonkey</strong>: busca cada canción en YouTube, la añade a la playlist, salta las no encontradas y te da un reporte final de fallidas.</li>
-    <li><strong>🔄 Descargar nueva playlist</strong>: botón dentro del panel para recargar la playlist sin refrescar manualmente.</li>
-    <li><strong>💾 Guardado automático de progreso</strong>: si recargas a mitad, no se duplican canciones y puedes continuar donde ibas.</li>
+    <li><strong>Subir hasta 1000 archivos</strong> MP3/MP4.</li>
+    <li><strong>Detección automática</strong> de “Artista - Canción”.</li>
+    <li><strong>Todo / Nada / Intercambiar artista-canción / Descargar TXT</strong>.</li>
+    <li><strong>Pantalla de carga</strong> para que no parezca congelada.</li>
+    <li><strong>Importación automática</strong> con reporte de fallidas y botón <strong>🔄 Descargar nueva playlist</strong>.</li>
   </ul>
-
-  <div class="success">
-    ✅ <strong>Consejo:</strong> si vas a importar muchas canciones (ej. 500 o 1000), hazlo con la pestaña de YouTube abierta y el PC sin suspensión. Si se corta, pulsa de nuevo <strong>▶️ Iniciar importación</strong>: el script saltará las ya añadidas y seguirá con las que faltan.
-  </div>
 </div>
 
-<!-- ================= SCRIPT DE TAMPERMONKEY v3.2 ================= -->
 <script type="text/plain" id="tampermonkey-source">
 // ==UserScript==
 // @name         YouTube Importar Playlist v3.2
@@ -389,9 +359,7 @@
     progressWrap.appendChild(fillEl);
 
     const startBtn = el('button', 'width:100%;padding:10px;background:#f00;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;margin-bottom:8px;', '▶️ Iniciar importación');
-
     const reloadBtn = el('button', 'width:100%;padding:10px;background:#3d5afe;color:#fff;border:none;border-radius:6px;font-weight:bold;cursor:pointer;margin-bottom:8px;', '🔄 Descargar nueva playlist');
-
     const summaryEl = el('div', 'display:none;background:#1e1e1e;border-radius:8px;padding:10px;margin-top:8px;font-size:12px;');
 
     panel.appendChild(closeBtn);
@@ -416,18 +384,14 @@
     };
 
     let running = false;
-
     reloadBtn.onclick = () => {
       persistState();
-      if (running) {
-        if (!confirm('Hay una importación en curso. ¿Seguro que quieres descargar/recargar la playlist? Podrás continuar después sin duplicar.')) return;
-      }
+      if (running && !confirm('Hay una importación en curso. ¿Seguro que quieres recargar? Podrás continuar después sin duplicar.')) return;
       location.reload();
     };
 
     startBtn.onclick = async () => {
       if (running) return;
-
       const lines = textArea.value.split('\n').map(s => s.trim()).filter(Boolean);
       if (!lines.length) {
         statusEl.style.color = '#ff9800';
@@ -438,15 +402,13 @@
       persistState();
       running = true;
       startBtn.disabled = true;
-      reloadBtn.disabled = false;
       startBtn.textContent = '⏳ Procesando...';
       summaryEl.style.display = 'none';
       summaryEl.textContent = '';
       fillEl.style.width = '0%';
 
       const failed = [];
-      let ok = 0;
-      let skipped = 0;
+      let ok = 0, skipped = 0;
 
       for (let i = 0; i < lines.length; i++) {
         const q = lines[i];
@@ -478,9 +440,7 @@
           persistState();
           statusEl.style.color = '#f44336';
           statusEl.textContent = `❌ (${i + 1}/${lines.length}) ${q} → ${reason}`;
-          if (/429|quota|limit|too many/i.test(reason)) {
-            await new Promise(r => setTimeout(r, 5000));
-          }
+          if (/429|quota|limit|too many/i.test(reason)) await new Promise(r => setTimeout(r, 5000));
         }
 
         fillEl.style.width = `${((i + 1) / lines.length) * 100}%`;
@@ -499,7 +459,6 @@
 
       if (failed.length > 0) {
         summaryEl.appendChild(el('div', 'margin-top:10px;font-weight:bold;', 'No se pudieron importar:'));
-
         const failBox = el('div', 'max-height:160px;overflow-y:auto;margin-top:6px;background:#111;border-radius:6px;padding:8px;');
         failed.forEach(f => {
           const item = el('div', 'margin-bottom:6px;border-bottom:1px solid #333;padding-bottom:4px;');
@@ -516,9 +475,7 @@
             await navigator.clipboard.writeText(text);
             copyBtn.textContent = '✅ Copiado';
             setTimeout(() => { copyBtn.textContent = '📋 Copiar lista de fallidas'; }, 2000);
-          } catch {
-            copyBtn.textContent = '⚠️ No se pudo copiar';
-          }
+          } catch { copyBtn.textContent = '⚠️ No se pudo copiar'; }
         };
         summaryEl.appendChild(copyBtn);
       }
@@ -533,13 +490,9 @@
   function checkPlaylistPage() {
     const params = new URLSearchParams(location.search);
     const playlistId = params.get('list');
-
     if (playlistId) {
       if (!document.getElementById('yt-import-panel') || currentPlaylistId !== playlistId) {
-        if (document.body) {
-          console.log('[YT-Import] Playlist detectada:', playlistId);
-          createPanel(playlistId);
-        }
+        if (document.body) createPanel(playlistId);
       }
     } else {
       removePanel();
@@ -547,11 +500,8 @@
     }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', checkPlaylistPage);
-  } else {
-    checkPlaylistPage();
-  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', checkPlaylistPage);
+  else checkPlaylistPage();
 
   window.addEventListener('yt-navigate-finish', () => setTimeout(checkPlaylistPage, 300));
   window.addEventListener('yt-page-data-updated', () => setTimeout(checkPlaylistPage, 300));
@@ -571,19 +521,17 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 $('scriptCode').value = $('tampermonkey-source').textContent.trim();
-
 $('copyScriptBtn').onclick = async () => {
   const code = $('scriptCode').value;
   try {
     await navigator.clipboard.writeText(code);
-    $('copyStatus').textContent = '✅ Script copiado al portapapeles';
-    setTimeout(() => { $('copyStatus').textContent = ''; }, 2500);
+    $('copyStatus').textContent = '✅ Script copiado';
   } catch {
     $('scriptCode').select();
     document.execCommand('copy');
-    $('copyStatus').textContent = '✅ Copiado (método alternativo)';
-    setTimeout(() => { $('copyStatus').textContent = ''; }, 2500);
+    $('copyStatus').textContent = '✅ Copiado (alternativo)';
   }
+  setTimeout(() => { $('copyStatus').textContent = ''; }, 2500);
 };
 
 function showLoading(title, sub, pct) {
@@ -592,9 +540,7 @@ function showLoading(title, sub, pct) {
   loadingFill.style.width = `${pct}%`;
   loadingOverlay.classList.add('show');
 }
-function hideLoading() {
-  loadingOverlay.classList.remove('show');
-}
+function hideLoading() { loadingOverlay.classList.remove('show'); }
 
 function parseFilename(name) {
   let base = name.replace(/\.[^/.]+$/, '');
@@ -607,16 +553,11 @@ function parseFilename(name) {
 async function addFiles(list) {
   const arr = Array.from(list).filter(f => /\.(mp3|mp4)$/i.test(f.name));
   if (!arr.length) return alert('No se encontraron archivos .mp3 o .mp4');
-
   const space = 1000 - files.length;
-  if (arr.length > space) {
-    alert(`El límite es 1000 archivos. Se añadirán solo ${space}.`);
-    arr.splice(space);
-  }
+  if (arr.length > space) { alert(`Límite 1000. Se añaden ${space}.`); arr.splice(space); }
   if (!arr.length) return;
 
-  showLoading(`Leyendo archivos (0/${arr.length})...`, 'Extrayendo artista y canción de cada nombre...', 0);
-
+  showLoading(`Leyendo archivos (0/${arr.length})...`, 'Extrayendo artista y canción...', 0);
   const chunkSize = 25;
   for (let i = 0; i < arr.length; i += chunkSize) {
     const chunk = arr.slice(i, i + chunkSize);
@@ -625,12 +566,10 @@ async function addFiles(list) {
       files.push({ ...p, filename: f.name, checked: true });
     });
     const done = Math.min(i + chunkSize, arr.length);
-    const pct = Math.round((done / arr.length) * 100);
-    showLoading(`Leyendo archivos (${done}/${arr.length})...`, 'Extrayendo artista y canción...', pct);
+    showLoading(`Leyendo archivos (${done}/${arr.length})...`, 'Extrayendo artista y canción...', Math.round((done / arr.length) * 100));
     await sleep(20);
   }
-
-  showLoading('Actualizando lista...', 'Preparando interfaz...', 100);
+  showLoading('Actualizando lista...', '', 100);
   await sleep(30);
   renderList();
   hideLoading();
@@ -641,7 +580,6 @@ function renderList() {
   const show = files.length > 0;
   listSection.classList.toggle('hidden', !show);
   if (!show) return;
-
   listEl.innerHTML = files.map((f, i) => `
     <div class="list-item">
       <input type="checkbox" data-i="${i}" ${f.checked ? 'checked' : ''}>
@@ -650,7 +588,6 @@ function renderList() {
         <strong>${escapeHtml(f.song)}</strong>
       </div>
     </div>`).join('');
-
   listEl.querySelectorAll('input[type=checkbox]').forEach(cb => {
     cb.onchange = e => { files[+e.target.dataset.i].checked = e.target.checked; };
   });
@@ -664,32 +601,71 @@ dropZone.ondrop = e => { e.preventDefault(); dropZone.classList.remove('dragover
 
 $('selectAllBtn').onclick = () => { files.forEach(f => f.checked = true); renderList(); };
 $('selectNoneBtn').onclick = () => { files.forEach(f => f.checked = false); renderList(); };
-$('swapAllBtn').onclick = () => {
-  files.forEach(f => { [f.artist, f.song] = [f.song, f.artist]; });
-  renderList();
-};
+$('swapAllBtn').onclick = () => { files.forEach(f => { [f.artist, f.song] = [f.song, f.artist]; }); renderList(); };
 
 $('downloadTxtBtn').onclick = async () => {
   const selected = files.filter(f => f.checked);
   if (!selected.length) return alert('No hay canciones seleccionadas');
-
-  showLoading('Generando archivo TXT...', `Empaquetando ${selected.length} canciones en canciones.txt`, 40);
+  showLoading('Generando archivo TXT...', `Empaquetando ${selected.length} canciones...`, 40);
   await sleep(60);
-
   const lines = selected.map(f => f.artist ? `${f.artist} - ${f.song}` : f.song);
   const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
-
   loadingFill.style.width = '100%';
   await sleep(40);
-
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = 'canciones.txt';
   a.click();
   URL.revokeObjectURL(a.href);
-
   hideLoading();
 };
+
+// ===== AUTO-DETECCIÓN DE CAPTURAS EN GITHUB =====
+(async function loadScreenshots() {
+  const boxes = Array.from(document.querySelectorAll('.auto-img-box'));
+  const setImg = (box, url) => {
+    const img = box.querySelector('.auto-img');
+    const span = box.querySelector('span');
+    if (!img) return;
+    img.onload = () => { if (span) span.style.display = 'none'; box.style.padding = '0'; box.style.borderStyle = 'solid'; };
+    img.onerror = () => { img.style.display = 'none'; };
+    img.src = url;
+  };
+
+  // Si no está en github.io, probar rutas locales img/1...6
+  let urls = [];
+  try {
+    const user = location.hostname.split('.')[0];
+    const repo = location.pathname.split('/').filter(Boolean)[0];
+    if (user && repo && location.hostname.includes('github.io')) {
+      // Buscar en carpeta img/ primero, si falla buscar en raíz
+      for (const folder of ['img', '']) {
+        const apiUrl = `https://api.github.com/repos/${user}/${repo}/contents/${folder}`;
+        const res = await fetch(apiUrl);
+        if (res.ok) {
+          const data = await res.json();
+          const imgs = data
+            .filter(x => x.type === 'file' && /\.(jpe?g|png|webp|gif)$/i.test(x.name))
+            .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+          if (imgs.length) { urls = imgs.map(x => x.download_url); break; }
+        }
+      }
+    }
+  } catch (e) {}
+
+  // Fallback: intentar img/1.jpg ... img/6.png
+  if (!urls.length) {
+    urls = [1,2,3,4,5,6].map(n => `img/${n}.jpg`);
+  }
+
+  boxes.forEach((box, i) => {
+    if (urls[i]) setImg(box, urls[i]);
+    else {
+      const img = box.querySelector('.auto-img');
+      if (img) img.style.display = 'none';
+    }
+  });
+})();
 </script>
 </body>
 </html>
